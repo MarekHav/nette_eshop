@@ -1,0 +1,97 @@
+{block content}
+
+    <div class="container mt-5 mb-5">
+        <div class="row">
+            <div class="col-md-8 offset-md-2">
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h1>Úprava profilu</h1>
+                    <a n:href="Homepage:default" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Zpět
+                    </a>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-body">
+
+                        <form n:name="profileEditForm" novalidate>
+
+                            <h5 class="mb-3">Osobní údaje</h5>
+
+                            {* NAME *}
+                        <div class="form-group mb-3">
+                                    <label n:name="name">Jméno a příjmení:</label>
+                                    <input n:name="name"
+                                   n:class="'form-control', $form['name']->hasErrors() ? 'is-invalid'"
+                                            placeholder="Jan Novák">
+                                    <span class="text-danger font-weight-bold small" n:ifcontent>
+                                {inputError name}
+                            </span>
+                        </div>
+
+                        {* EMAIL (disabled, but still styled consistently) *}
+                        <div class="form-group mb-3">
+                                    <label n:name="email">E-mail:</label>
+                                    <input n:name="email"
+                                            class="form-control"
+                                            disabled>
+                                    <small class="text-muted">E-mail nelze změnit.</small>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <h5 class="mb-3">Adresa</h5>
+
+                        {* STREET *}
+                            <div class="form-group mb-3">
+                                <label n:name="street">Ulice a číslo popisné:</label>
+                                <input n:name="street"
+                                   n:class="'form-control', $form['street']->hasErrors() ? 'is-invalid'"
+                                        placeholder="Např. Masarykova 123/5">
+                                <span class="text-danger font-weight-bold small" n:ifcontent>
+                                {inputError street}
+                            </span>
+                            </div>
+
+                            <div class="form-row row">
+                                {* CITY *}
+                            <div class="col-md-8 form-group mb-3">
+                                        <label n:name="city">Město:</label>
+                                        <input n:name="city"
+                                       n:class="'form-control', $form['city']->hasErrors() ? 'is-invalid'"
+                                                placeholder="Např. Brno">
+                                        <span class="text-danger font-weight-bold small" n:ifcontent>
+                                    {inputError city}
+                                </span>
+                            </div>
+
+                            {* ZIP *}
+                                <div class="col-md-4 form-group mb-3">
+                                    <label n:name="zip">PSČ:</label>
+                                    <input n:name="zip"
+                                       n:class="'form-control', $form['zip']->hasErrors() ? 'is-invalid'"
+                                            placeholder="123 45">
+                                    <span class="text-danger font-weight-bold small" n:ifcontent>
+                                    {inputError zip}
+                                </span>
+                                </div>
+                            </div>
+
+                            <div class="d-flex mt-4">
+                                <button n:name="ok" class="btn btn-primary mr-2">
+                                    Uložit změny
+                                </button>
+
+                                <button n:name="storno" class="btn btn-secondary">
+                                    Zrušit
+                                </button>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+{/block}

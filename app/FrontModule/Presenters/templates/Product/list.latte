@@ -1,0 +1,155 @@
+{varType App\Model\Entities\Product[] $products}
+{varType App\Model\Entities\Category[] $categories}
+{block content}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a n:href="Homepage:default">Homepage</a></li>
+        {if $categoryId !== null}
+            <li class="breadcrumb-item active" aria-current="page">{$categoryName ?? 'Kategorie'}</li>
+        {else}
+            <li class="breadcrumb-item active" aria-current="page">Produkty</li>
+        {/if}
+    </ol>
+</nav>
+
+<h1 n:block="title">Nabídka produktů</h1>
+
+{if $q !== '' && strlen($q) < 3}
+    <div class="alert alert-info">Zadejte alespoň 3 znaky pro vyhledávání.</div>
+{/if}
+
+<div class="mb-4">
+    <ul class="nav nav-pills flex-wrap">
+        <li class="nav-item mb-2">
+            <a n:href="Product:list categoryId=>null"
+               n:class="'nav-link', $categoryId === null ? 'active' : null">
+                Vse
+            </a>
+        </li>
+        {foreach $categories as $category}
+            <li class="nav-item mb-2">
+                <a n:href="Product:list categoryId=>$category->categoryId"
+                   n:class="'nav-link', $categoryId === $category->categoryId ? 'active' : null">
+                    {$category->title}
+                </a>
+            </li>
+        {/foreach}
+    </ul>
+</div>
+
+<section class="row" n:if="!empty($products)">
+    {foreach $products as $product}
+        <div class="col-sm-6 col-md-4 col-lg-3 mb-4">
+
+            <div class="card h-100 shadow-sm border bg-white product-card text-center">
+
+                {var $photoPath = $product->photoExtension ? '/img/products/' . $product->productId . '.' . $product->photoExtension : 'https://via.placeholder.com/300x200?text=Produkt'}
+
+                {* OBRÁZEK *}
+                <a href="{plink Product:show url=>$product->url}" class="d-block p-3" style="height: 200px; display: flex; align-items: center; justify-content: center;">
+                    <img src="{$basePath}{$photoPath}"
+                         alt="{$product->title}"
+                         class="img-fluid product-image-hover"
+                         style="max-height: 180px; max-width: 100%; object-fit: contain; transition: transform 0.3s ease;">
+                </a>
+
+                <div class="card-body d-flex flex-column pt-0 pb-4">
+                    {* NÁZEV *}
+                    <h5 class="card-title mb-2">
+                            <a href="{plink Product:show url=>$product->url}" class="text-primary text-decoration-none font-weight-bold">
+                                {$product->title}
+                            </a>
+                    </h5>
+
+                    {* CENA *}
+                    <div class="mb-1">
+                            <span class="h4 font-weight-bold text-dark">{$product->price|number:0, ',', ' '} Kč</span>
+                    </div>
+
+                    {* SKLAD *}
+                    {var $info = $stockInfo[$product->productId] ?? null}
+                    <div class="mb-3 small font-weight-bold {$info['class'] ?? 'text-muted'}">
+                            {$info['label'] ?? 'Stav skladu neznámý'}
+                    </div>
+
+                    <form n:name="productCartForm-$product->productId" class="mt-auto">
+                        {if $product->stockQuantity > 0}
+                            <div class="mb-2">
+                                <input n:name="count" class="form-control text-center mx-auto shadow-sm border-light" style="width: 70px;" placeholder="1" aria-label="Počet kusů">
+                            </div>
+                            <div>
+                                <button n:name="ok" class="btn btn-primary btn-block shadow-sm font-weight-bold py-2">
+                                    Do košíku
+                                </button>
+                            </div>
+                        {else}
+                            <button type="button" class="btn btn-light text-danger border-danger btn-block font-weight-bold py-2" disabled style="opacity: 0.7;">
+                                Vyprodáno
+                            </button>
+                        {/if}
+                    </form>
+                </div>
+            </div>
+        </div>
+    {/foreach}
+</section>
+<nav class="pagination-wrapper" n:if="!empty($products) && $paginator->getPageCount() > 1" aria-label="Strankovani">
+    <ul class="pagination justify-content-center">
+        <li class="page-item {if $paginator->isFirst()}disabled{/if}">
+            {if $paginator->isFirst()}
+                <span class="page-link" aria-hidden="true">&laquo;</span>
+            {else}
+                <a class="page-link" n:href="Product:list page=>($paginator->page - 1), categoryId=>$categoryId, q=>$q" aria-label="P&#345;edchoz&#237;">&laquo;</a>
+            {/if}
+        </li>
+        {for $i = 1; $i <= $paginator->getPageCount(); $i++}
+            <li class="page-item {if $i === $paginator->page}active{/if}">
+                <a class="page-link" n:href="Product:list page=>$i, categoryId=>$categoryId, q=>$q">{$i}</a>
+            </li>
+        {/for}
+        <li class="page-item {if $paginator->isLast()}disabled{/if}">
+            {if $paginator->isLast()}
+                <span class="page-link" aria-hidden="true">&raquo;</span>
+            {else}
+                <a class="page-link" n:href="Product:list page=>($paginator->page + 1), categoryId=>$categoryId, q=>$q" aria-label="Dal&#353;&#237;">&raquo;</a>
+            {/if}
+        </li>
+    </ul>
+</nav>
+<p class="text-muted" n:if="empty($products)">
+    {if $q !== '' && strlen($q) >= 3}
+        Nic nenalezeno pro dotaz „{$q}“.
+    {else}
+        V teto kategorii zatim nejsou zadne produkty.
+    {/if}
+</p>
+{* --- CSS PRO EFEKT KARTY A ŠIPKY --- *}
+<style>
+    /* Základní přechod pro hladkou animaci */
+    .product-card {
+        transition: all 0.3s ease-in-out;
+    }
+
+    /* Efekt při najetí myší na kartu */
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+        border-color: #dee2e6 !important;
+    }
+
+    /* Jemné zvětšení obrázku */
+    .product-card:hover .product-image-hover {
+        transform: scale(1.05);
+    }
+
+    /* --- NOVÉ: Vynutit zobrazení šipek u číselníku STÁLE --- */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+        opacity: 1;
+    }
+
+    .pagination-wrapper {
+        margin-top: 24px;
+    }
+</style>

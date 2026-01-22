@@ -1,0 +1,100 @@
+{block content}
+    <div class="container py-5">
+
+        {* --- NOVÁ HLAVIČKA: Obrázek vedle textu --- *}
+        <div class="d-flex flex-column flex-md-row align-items-center justify-content-center mb-3">
+            <div class="mb-3 mb-md-0 mr-md-4">
+                        <img src="{$basePath}/img/logo/WhaleSuccess.png"
+                             alt="Objednávka úspěšná"
+                             class="img-fluid"
+                             style="max-height: 160px;">
+            </div>
+                <div class="text-center text-md-left">
+                    <h2 class="text-success font-weight-bold mb-2">
+                        <i class="fa fa-check-circle mr-2"></i>Objednávka dokončena
+                    </h2>
+                    <p class="text-muted mb-0">
+                        Děkujeme! Vaše objednávka č. <strong>{$order->number}</strong> byla úspěšně přijata.
+                    </p>
+                    <p class="text-muted mb-0"> Zanedlouho Vám přijde potvrzení na email: <strong>{$order->email}</strong></p>
+                </div>
+        </div>
+        {* --- KONEC HLAVIČKY --- *}
+
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">Shrnutí objednávky</h4>
+                    </div>
+                    <div class="card-body">
+
+                        {* Adresa a Stav *}
+                        <div class="row mb-5 border-bottom pb-4">
+                                {* Levá část: Adresa *}
+                            <div class="col-sm-8">
+                                        <h6 class="text-muted text-uppercase small mb-3">Doručovací adresa</h6>
+                                        <div class="pl-3 border-left border-primary">
+                                            <p class="mb-0 font-weight-bold" style="font-size: 1.1rem; line-height: 1.6;">
+                                                {if $order->name}
+                                                    {$order->name}<br>
+                                                {/if}
+                                                <br>
+                                                {$order->street}<br>
+                                        {$order->zip} {$order->city}
+                                            </p>
+                                        </div>
+                            </div>
+
+                            {* Pravá část: Stav *}
+                                <div class="col-sm-4 text-right">
+                                    <h6 class="text-muted text-uppercase small mb-3">Stav objednávky</h6>
+                                    <div>
+                                    <span class="badge badge-success px-3 py-2" style="font-size: 1rem;">
+                                        {$orderStatusText}
+                                    </span>
+                                    </div>
+                                </div>
+                        </div>
+
+                        {* Tabulka produktů *}
+                        <table class="table table-hover mt-3">
+                            <thead class="thead-light">
+                            <tr>
+                                <th>Produkt</th>
+                                <th class="text-center">Množství</th>
+                                <th class="text-right">Cena/ks</th>
+                                <th class="text-right">Celkem</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {foreach $order->items as $item}
+                                <tr>
+                                    <td>{$item->product->title}</td>
+                                    <td class="text-center">{$item->count} ks</td>
+                                    <td class="text-right">{$item->price|number:0, ',', ' '} Kč</td>
+                                    <td class="text-right">
+                                        {($item->price * $item->count)|number:0, ',', ' '} Kč
+                                    </td>
+                                </tr>
+                            {/foreach}
+                            </tbody>
+                            <tfoot>
+                            <tr class="bg-light font-weight-bold" style="font-size: 1.1em;">
+                                <td colspan="3" class="text-right">Celková cena:</td>
+                                <td class="text-right text-primary">{$order->totalPrice|number:0, ',', ' '} Kč</td>
+                            </tr>
+                            </tfoot>
+                        </table>
+
+                        <div class="text-center mt-5">
+                            <a href="{plink Homepage:default}" class="btn btn-outline-primary">
+                                Zpět na úvodní stránku
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{/block}

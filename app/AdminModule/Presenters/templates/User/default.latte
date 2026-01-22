@@ -1,0 +1,83 @@
+{block content}
+    <h1 class="mb-4">Správa uživatelů</h1>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover table-striped mb-0">
+                <thead class="thead-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Jméno</th>
+                    <th>E-mail (Login)</th>
+                    <th>Role</th>
+                    <th>Stav</th>
+                    <th class="text-right">Akce</th>
+                </tr>
+                </thead>
+                <tbody>
+                {foreach $users as $userEntity}
+                    <tr n:class="!$userEntity->active ? table-danger" style="transform: rotate(0);">
+                        <td>{$userEntity->userId}</td>
+
+                        <td>
+                                <a href="{plink edit, id => $userEntity->userId}" class="text-dark stretched-link">
+                                    <strong>{$userEntity->name}</strong>
+                                </a>
+                        </td>
+
+                        <td>{$userEntity->email}</td>
+                        <td>
+                                <span class="badge badge-info">
+                            {if $userEntity->role && $userEntity->role->roleId === 'admin'}
+                                Administrátor
+                            {else}
+                                Zákazník
+                            {/if}
+                            </span>
+                        </td>
+                        <td>
+                                {if $userEntity->active}
+                                    <span class="badge badge-success">Aktivní</span>
+                                {else}
+                                    <span class="badge badge-danger">Zablokován</span>
+                                {/if}
+                        </td>
+
+                        <td class="text-right" style="position: relative; z-index: 2;">
+                            <div class="d-flex justify-content-end">
+                                <a href="{plink edit, id => $userEntity->userId}" class="btn btn-sm btn-primary mr-1">
+                                    <i class="fa fa-edit"></i> Upravit
+                                </a>
+                                <a n:href="delete! $userEntity->userId"
+                                        class="btn btn-sm btn-danger"
+                                        onclick="return confirm('Opravdu chcete smazat uživatele {$userEntity->name}?')">
+                                    <i class="fa fa-trash"></i> Smazat
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                {/foreach}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {* Paginace zůstává stejná *}
+    <div class="mt-4 d-flex justify-content-center">
+        <nav aria-label="Stránkování uživatelů">
+            <ul class="pagination">
+                <li n:class="$paginator->isFirst() ? 'page-item disabled' : 'page-item'">
+                    <a class="page-link" n:href="default, page => $paginator->page - 1">&laquo;</a>
+                </li>
+                {for $i = 1; $i <= $paginator->getPageCount(); $i++}
+                    <li n:class="$paginator->page == $i ? 'page-item active' : 'page-item'">
+                        <a class="page-link" n:href="default, page => $i">{$i}</a>
+                    </li>
+                {/for}
+                <li n:class="$paginator->isLast() ? 'page-item disabled' : 'page-item'">
+                    <a class="page-link" n:href="default, page => $paginator->page + 1">&raquo;</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+{/block}

@@ -1,0 +1,162 @@
+{varType App\Model\Entities\Cart $cart}
+
+{if empty($cart->items)}
+    <div class="jumbotron text-center bg-white shadow-sm py-3">
+        <div class="mb-0">
+            <img src="{$basePath}/img/logo/WhaleCart.png"
+                 alt="Váš košík je prázdný"
+                 class="img-fluid"
+                 style="max-width: 300px; height: auto;">
+        </div>
+        <h3 class="mt-0">Váš košík je momentálně prázdný.</h3>
+        <p class="text-muted">Prohlédněte si naše produkty</p>
+        <a href="{plink Product:list}" class="btn btn-primary btn-lg mt-3">
+            Zpět do obchodu
+        </a>
+    </div>
+
+{else}
+    <div class="row">
+
+        {* --- LEVÝ SLOUPEC: TABULKA PRODUKTŮ --- *}
+        <div class="col-lg-8">
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-body p-0">
+                        <table class="table table-hover table-align-middle mb-0">
+                            <thead class="bg-light">
+                            <tr>
+                                <th style="width: 80px" class="d-none d-sm-table-cell"></th>
+                                <th>Produkt</th>
+                                <th class="text-center">Počet</th>
+                                <th class="text-right">Cena/ks</th>
+                                <th class="text-right">Celkem</th>
+                                <th style="width: 50px"></th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {var $totalPrice = 0}
+
+                            {foreach $cart->items as $cartItem}
+                                {var $itemPrice = $cartItem->product->price * $cartItem->count}
+
+                                {var $totalPrice = $totalPrice + $itemPrice}
+
+                                <tr>
+                                    <td class="align-middle d-none d-sm-table-cell">
+                                            {* Zkuste načíst obrázek podle ID, pokud není, fallbackne se na placeholder *}
+                                            <img src="{$basePath}/img/products/{$cartItem->product->productId}.jpeg"
+                                                 onerror="this.src='{$basePath}/img/no-image.png'"
+                                                 alt="{$cartItem->product->title}"
+                                                 class="img-fluid rounded border"
+                                                 style="width: 60px; height: auto;">
+                                    </td>
+                                    <td class="align-middle">
+                                        <a href="{plink Product:show, url => $cartItem->product->url, categoryId => $cartItem->product->category?->categoryId}"
+                                           class="text-dark font-weight-bold">
+                                            {$cartItem->product->title}
+                                        </a>
+                                            {* Status dostupnosti *}
+                                        <div class="small text-muted">
+                                            {if $cartItem->product->stockQuantity > 0}
+                                                <span class="text-success"><i class="fas fa-check-circle"></i> Skladem</span>
+                                            {else}
+                                                <span class="text-danger"><i class="fas fa-times-circle"></i> Není skladem</span>
+                                            {/if}
+                                        </div>
+                                    </td>
+                                    <td class="align-middle text-center">
+                                        <div class="input-group input-group-sm flex-nowrap justify-content-center" style="width: 120px; margin: 0 auto;">
+                                            {* --- TLAČÍTKO MÍNUS --- *}
+                                            <div class="input-group-prepend">
+                                                    {if $cartItem->canDecrement()}
+                                                        <a n:href="updateCount! $cartItem->cartItemId, $cartItem->count - 1" class="btn btn-outline-secondary">
+                                                            <i class="fas fa-minus"></i>
+                                                        </a>
+                                                    {else}
+                                                        <span class="btn btn-outline-secondary disabled">
+                                                            <i class="fas fa-minus"></i>
+                                                        </span>
+                                                    {/if}
+                                            </div>
+
+                                            {* --- ZOBRAZENÍ ČÍSLA --- *}
+                                            <input type="text" class="form-control text-center bg-white border-secondary" value="{$cartItem->count}" readonly style="padding: 0;">
+
+                                            {* --- TLAČÍTKO PLUS --- *}
+                                            <div class="input-group-append">
+                                                {if $cartItem->canIncrement()}
+                                                    <a n:href="updateCount! $cartItem->cartItemId, $cartItem->count + 1" class="btn btn-outline-secondary">
+                                                        <i class="fas fa-plus"></i>
+                                                    </a>
+                                                {else}
+                                                    {* Pokud jsme na limitu, tlačítko je neaktivní *}
+                                                    <span class="btn btn-outline-secondary disabled" title="Více kusů není skladem">
+                                                        <i class="fas fa-plus"></i>
+                                                    </span>
+                                                {/if}
+                                            </div>
+                                        </div>
+
+                                        {* --- INFORMACE O LIMITU --- *}
+
+                                        {if !$cartItem->canIncrement()}
+                                            <div class="small text-danger mt-1">Skladem jen {$cartItem->product->stockQuantity} ks</div>
+                                        {/if}
+                                    </td>
+
+                                    {* 4. CENA ZA KUS *}
+                                    <td class="align-middle text-right text-muted">
+                                            <small>{$cartItem->product->price|number:0, ',', ' '} Kč</small>
+                                    </td>
+
+                                    {* 5. CENA CELKEM ZA POLOŽKU *}
+                                    <td class="align-middle text-right font-weight-bold">
+                                            {$itemPrice|number:0, ',', ' '} Kč
+                                    </td>
+
+                                    {* 6. IKONA SMAZAT *}
+                                    <td class="align-middle text-right">
+                                        <a href="{link remove! $cartItem->cartItemId}" class="text-danger btn btn-link" title="Odebrat z košíku">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            {/foreach}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="text-left mb-3">
+                    <a href="{plink Product:list}" class="text-secondary">
+                        <i class="fas fa-chevron-left"></i> Pokračovat v nákupu
+                    </a>
+                </div>
+        </div>
+
+        {* --- PRAVÝ SLOUPEC: SOUHRN --- *}
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 bg-light sticky-top" style="top: 20px; z-index: 1;">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">Souhrn objednávky</h5>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Mezisoučet zboží</span>
+                        <span>{$totalPrice|number:0, ',', ' '} Kč</span>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between mb-4 align-items-center">
+                        <span class="h5 font-weight-bold mb-0">Celkem</span>
+                        <span class="h4 font-weight-bold text-dark mb-0">{$totalPrice|number:0, ',', ' '} Kč</span>
+                    </div>
+
+                    <a n:href="proceedToOrder!" class="btn btn-primary btn-block btn-lg shadow-sm">
+                        Pokračovat v objednávce <i class="fas fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+{/if}

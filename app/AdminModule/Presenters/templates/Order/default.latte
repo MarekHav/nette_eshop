@@ -1,0 +1,96 @@
+{block content}
+    <h1 class="mb-4">Správa objednávek</h1>
+    <div class="btn-group mb-3">
+        <a n:href="default, status => null" class="btn {if !$currentStatus}btn-primary{else}btn-outline-primary{/if}">
+            Všechny
+        </a>
+        <a n:href="default, status => 'new'" class="btn {if $currentStatus === 'new'}btn-primary{else}btn-outline-primary{/if}">
+            Nové
+        </a>
+        <a n:href="default, status => 'paid'" class="btn {if $currentStatus === 'paid'}btn-primary{else}btn-outline-primary{/if}">
+            Zaplacené
+        </a>
+        <a n:href="default, status => 'shipped'" class="btn {if $currentStatus === 'shipped'}btn-primary{else}btn-outline-primary{/if}">
+            Odeslané
+        </a>
+        <a n:href="default, status => 'cancelled'" class="btn {if $currentStatus === 'cancelled'}btn-primary{else}btn-outline-primary{/if}">
+            Zrušené
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover table-striped mb-0">
+                <thead class="thead-dark">
+                <tr>
+                    <th>Číslo obj.</th>
+                    <th>Datum</th>
+                    <th>Zákazník</th>
+                    <th>Cena</th>
+                    <th>Stav</th>
+                    <th class="text-right">Akce</th>
+                </tr>
+                </thead>
+                <tbody>
+                {foreach $orders as $order}
+                    <tr style="transform: rotate(0);">
+                        <td>
+                            <a n:href="detail, id => $order->orderId" class="text-dark stretched-link">
+                                <strong>{$order->number}</strong>
+                            </a>
+                        </td>
+                        <td>{$order->createdAt|date:'d.m.Y H:i'}</td>
+                        <td>
+                            {if $order->email}
+                                {$order->email}
+                            {else}
+                                <span class="text-muted">E-mail neuveden</span>
+                            {/if}
+                        </td>
+                        <td>{$order->totalPrice|number:0, ',', ' '} Kč</td>
+                        <td>
+                            <span class="badge badge-{if $order->status=='new'}primary{elseif $order->status=='paid'}success{elseif $order->status=='cancelled'}danger{else}secondary{/if}">
+                            {$order->status}
+                            </span>
+                        </td>
+                        <td class="text-right" style="position: relative; z-index: 2;">
+                            <a href="{plink detail, id => $order->orderId}" class="btn btn-sm btn-info" title="Detail">
+                                <i class="fa fa-eye"></i> Detail
+                            </a>
+                        </td>
+                    </tr>
+                {/foreach}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {* Jednoduchá paginace - MUSÍ BÝT UVNITŘ BLOKU CONTENT *}
+    <div class="mt-4 d-flex justify-content-center">
+        <nav aria-label="Stránkování objednávek">
+            <ul class="pagination">
+                {* Tlačítko Předchozí *}
+                <li n:class="$paginator->isFirst() ? 'page-item disabled' : 'page-item'">
+                        <a class="page-link" n:href="default, page => $paginator->page - 1" aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                </li>
+
+                {* Čísla stránek *}
+                {for $i = 1; $i <= $paginator->getPageCount(); $i++}
+                    <li n:class="$paginator->page == $i ? 'page-item active' : 'page-item'">
+                        <a class="page-link" n:href="default, page => $i">{$i}</a>
+                    </li>
+                {/for}
+
+                {* Tlačítko Další *}
+                <li n:class="$paginator->isLast() ? 'page-item disabled' : 'page-item'">
+                    <a class="page-link" n:href="default, page => $paginator->page + 1" aria-label="Next">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+{/block}
+{* Tady končí block content *}

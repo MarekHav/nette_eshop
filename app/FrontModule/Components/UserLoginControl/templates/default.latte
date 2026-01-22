@@ -1,0 +1,13 @@
+{snippet}
+  <div {if !empty($class)}class="{$class}"{/if}>
+    {if $user->isLoggedIn()}
+        <a href="{plink User:edit}" style="color: inherit; font-weight: bold;">
+            {$user->identity->name}
+        </a>
+      -
+      <a href="{link logout!}">odhlásit se</a>
+    {else}
+      <a href="{link login!}">přihlásit se</a>
+    {/if}
+  </div>
+{/snippet}

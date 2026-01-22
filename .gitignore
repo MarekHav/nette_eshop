@@ -1,0 +1,28 @@
+# === Nette temp & log ===
+/temp/*
+!/temp/.gitignore
+
+/log/*
+!/log/.gitignore
+
+# === Composer ===
+/vendor/
+/composer.lock
+
+# === Environment files ===
+.env
+.env.local
+.env.*.local
+
+# === IDE files ===
+/.idea/
+/.vscode/
+
+# === System ===
+.DS_Store
+Thumbs.db
+
+# === Node ===
+/node_modules/
+/npm-debug.log
+/yarn-error.log

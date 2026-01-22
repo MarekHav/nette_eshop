@@ -1,0 +1,13 @@
+{varType App\Model\Entities\Cart $cart}
+{snippet}
+    <div>
+    <a href="{plink Cart:default}">
+        {if empty($cart) || $cart->getTotalCount()==0}
+                    košík je prázdný
+                {else}
+                    {var $cartTotalCount = $cart->getTotalCount();}
+                    V košíku {if $cartTotalCount==1} je {$cartTotalCount} položka{elseif $cartTotalCount<5} jsou {$cartTotalCount} položky{else} je {$cartTotalCount} položek{/if} za {$cart->getTotalPrice()|number:0,',',' '} Kč
+                {/if}
+    </a>
+    </div>
+{/snippet}

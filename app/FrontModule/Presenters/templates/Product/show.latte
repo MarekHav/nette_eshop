@@ -1,0 +1,218 @@
+{varType App\Model\Entities\Product $product}
+{varType ?int $categoryId}
+{block content}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a n:href="Homepage:default">Homepage</a></li>
+        {if $categoryId !== null}
+            <li class="breadcrumb-item">
+                <a n:href="Product:list categoryId=>$categoryId">{$categoryName ?? 'Kategorie'}</a>
+            </li>
+        {/if}
+        <li class="breadcrumb-item active" aria-current="page">{$productTitle ?? $product->title}</li>
+    </ol>
+</nav>
+
+<div class="row product-detail align-items-stretch">
+    <div class="col-md-7 mb-4">
+        <div class="product-image-placeholder d-flex align-items-center justify-content-center">
+            {if $product->photoExtension}
+                <img src="{$basePath}/img/products/{$product->productId}.{$product->photoExtension}"
+                     alt="{$product->title}"
+                     class="img-fluid product-image">
+            {else}
+                <span class="text-muted">Místo pro fotografii produktu</span>
+            {/if}
+        </div>
+    </div>
+
+    <div class="col-md-5 d-flex">
+        <div class="card shadow-sm h-100 flex-fill">
+            <div class="card-body product-panel">
+                <div class="product-meta">
+                    <h1 class="h4 mb-3" n:block="title">{$product->title}</h1>
+                    <p class="text-muted mb-4">
+                        {$product->description|stripHtml|truncate:220}
+                    </p>
+                    <a class="btn btn-outline-primary btn-sm" href="#full-description">Zobrazit cel&#253; popis</a>
+                </div>
+
+
+                <div class="product-cart-form mt-auto pt-2">
+                  <div class="mb-3 d-flex align-items-baseline">
+                        <span class="h2 font-weight-bold text-primary mb-0">
+                            {$product->price|number:0, ',', ' '} Kč
+                        </span>
+                        <span class="text-muted ml-2 small">s DPH</span>
+                </div>
+
+
+                    <div class="mb-2 font-weight-bold {$stockInfo['class']}" style="font-size: 1.05rem;">
+                    {$stockInfo['label']}
+                    </div>
+                    {if $product->stockQuantity > 0}
+                        {control productCartForm-$product->productId}
+                    {else}
+                        <button class="btn btn-secondary" disabled>Vyprodáno</button>
+                    {/if}
+                    {*
+                    <a n:if="$categoryId !== null"
+                        n:href="Product:list categoryId=>$categoryId"
+                            class="btn btn-outline-secondary w-100 mt-0">
+                        Ukázat podobné produkty
+                    </a>
+                    *}
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<section id="full-description" class="product-description">
+    <h2 class="h5 mb-3">Cel&#253; popis</h2>
+    <div class="text-muted">{$product->description}</div>
+</section>
+
+{if isset($carouselCategoriesData) && count($carouselCategoriesData)}
+    {foreach $carouselCategoriesData as $carousel}
+        <section class="carousel product-carousel">
+            <div class="carousel-header">
+                <h3>další produkty z kategorie: {$carousel['category']->title}</h3>
+                <a class="carousel-more" href="{$carousel['moreLink']}">Vice</a>
+            </div>
+            <div class="carousel-items">
+                {foreach $carousel['products'] as $product}
+                    {var $photoPath = $product->photoExtension ? "/img/products/{$product->productId}.{$product->photoExtension}" : "https://via.placeholder.com/300x200?text=Produkt"}
+                    <div class="product-carousel-item">
+                        <img src="{$basePath}{$photoPath}" alt="{$product->title}">
+                        <div class="product-carousel-item-name">{$product->title}</div>
+                        <div class="product-carousel-price">{=$product->price|number:0,',',' '} Kč</div>
+                        <div class="product-carousel-actions">
+                            <a class="btn-primary" href="{plink Product:show, url => $product->url}">Detail produktu</a>
+                        </div>
+                    </div>
+                {/foreach}
+            </div>
+        </section>
+    {/foreach}
+{/if}
+
+<style>
+    html { scroll-behavior: smooth; }
+
+    .product-detail {
+        min-height: 75vh;
+    }
+
+    .product-image-placeholder {
+        background: #f8f9fa;
+        border: 1px dashed #d1d5db;
+        border-radius: 8px;
+        min-height: 380px;
+        overflow: hidden;
+    }
+
+    .product-image-placeholder .product-image {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .product-panel {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    .product-meta {
+        margin-bottom: 1rem;
+    }
+
+    .product-cart-form form {
+        width: 100%;
+    }
+
+    .product-cart-form form .form-group:last-child {
+        margin-bottom: 0;
+    }
+
+    .product-cart-form form button[type="submit"] {
+        width: 100%;
+    }
+
+    .product-cart-form .btn {
+        width: 100%;
+    }
+
+    .product-description {
+        margin-top: 32px;
+        padding: 24px;
+        border-radius: 12px;
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+    }
+
+    .product-carousel {
+        margin-top: 32px;
+    }
+
+    .carousel-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 12px;
+    }
+
+    .carousel-items {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 16px;
+        overflow: hidden;
+    }
+
+    .product-carousel-item {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 12px;
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    .product-carousel-item img {
+        width: 100%;
+        height: 160px;
+        object-fit: cover;
+        border-radius: 8px;
+    }
+
+    .product-carousel-item-name {
+        font-weight: 600;
+        margin-top: 10px;
+    }
+
+    .product-carousel-price {
+        color: #0f172a;
+        font-weight: 700;
+        margin-top: 6px;
+    }
+
+    .product-carousel-actions {
+        margin-top: 10px;
+    }
+
+    .product-carousel-actions .btn-primary {
+        display: inline-block;
+        padding: 8px 10px;
+        border-radius: 8px;
+        background: #0f5fff;
+        color: #ffffff;
+        text-decoration: none;
+    }
+
+    @media (max-width: 768px) {
+        .carousel-items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+</style>

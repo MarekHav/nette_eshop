@@ -1,0 +1,154 @@
+{block content}
+
+    <div class="container py-5">
+
+        {* --- LOGIKA ZOBRAZENÍ: VÝHYBKA --- *}
+
+    {* VARIANTA A: MÁME OBJEDNÁVKU (Zobrazí se až po kliknutí na tlačítko) *}
+    {ifset $trackingOrder}
+            <div class="row justify-content-center">
+                <div class="col-md-10">
+                    <div class="card shadow border-0">
+                        {* Hlavička s číslem *}
+                        <div class="card-header bg-primary text-white py-3">
+                            <h2 class="h4 mb-0 text-center">
+                                <i class="fa fa-box-open mr-2"></i> Objednávka č. {$trackingOrder->number}
+                            </h2>
+                        </div>
+
+                        <div class="card-body p-4">
+
+                            {* 1. PROGRESS BAR / TIMELINE *}
+                        <div class="position-relative m-4 mb-5">
+                                    {* Čára na pozadí *}
+                            <div class="progress" style="height: 4px;">
+                                            <div class="progress-bar bg-success" role="progressbar" style="width: {($trackingStep - 1) * 33}%"></div>
+                            </div>
+
+                            {* Kuličky s kroky *}
+                                    <div class="position-absolute w-100 top-0 d-flex justify-content-between" style="transform: translateY(-50%);">
+                                        {var $steps = [1 => 'Přijato', 2 => 'Zaplaceno', 3 => 'Expedice', 4 => 'Hotovo']}
+
+                                {foreach $steps as $stepNum => $label}
+                                            <div class="text-center" style="width: 80px;">
+                                                {* Kulička *}
+                                        <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 shadow-sm
+                                            {if $trackingStep >= $stepNum}bg-success text-white{else}bg-white text-muted border{/if}"
+                                             style="width: 40px; height: 40px; font-weight: bold; font-size: 1.2rem;">
+                                                        {if $trackingStep > $stepNum}✓{else}{$stepNum}{/if}
+                                        </div>
+                                        {* Popisek *}
+                                                <small class="{if $trackingStep >= $stepNum}text-success fw-bold{else}text-muted{/if}">{$label}</small>
+                                            </div>
+                                        {/foreach}
+                                    </div>
+                        </div>
+
+                        <hr class="my-5">
+
+                        {* 2. INFORMACE O OBJEDNÁVCE *}
+                        <div class="row">
+                                    <div class="col-md-6 mb-4 border-right">
+                                        <h5 class="text-muted mb-3">Stav a platba</h5>
+
+                                        <div class="mb-3">
+                                            Stav:
+                                            <span class="badge {if $trackingOrder->status == 'cancelled'}badge-danger{elseif $trackingOrder->status == 'paid'}badge-success{else}badge-warning text-dark{/if} p-2" style="font-size: 1em;">
+                                                {ifset $trackingStatusText}
+                                                    {$trackingStatusText}
+                                                {else}
+                                                    {$trackingOrder->status}
+                                                {/ifset}
+                                            </span>
+                                        </div>
+
+                                        <p class="mb-1"><strong>Vytvořeno:</strong> {$trackingOrder->createdAt|date:'d.m.Y H:i'}</p>
+                                        <p class="mb-1"><strong>Způsob dopravy:</strong> {$trackingOrder->delivery}</p>
+                                        <p class="mb-1"><strong>Způsob platby:</strong> {$trackingOrder->payment}</p>
+                                    </div>
+
+                                    <div class="col-md-6 pl-md-5">
+                                        <h5 class="text-muted mb-3">Doručovací údaje</h5>
+                                        <address>
+                                            <strong>Jméno:</strong> {$trackingOrder->name}<br>
+                                            <strong>Email:</strong> {$trackingOrder->email}<br>
+                                    <strong>Ulice:</strong> {$trackingOrder->street}<br>
+                                    <strong>Město:</strong> {$trackingOrder->zip} {$trackingOrder->city}
+                                        </address>
+                                    </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        {* 3. TABULKA PRODUKTŮ (Přidáno) *}
+                        <h5 class="text-muted mb-3">Zakoupené položky</h5>
+                        <div class="table-responsive mb-4">
+                                    <table class="table table-bordered table-hover">
+                                        <thead class="bg-light">
+                                        <tr>
+                                            <th>Produkt</th>
+                                            <th class="text-center">Ks</th>
+                                            <th class="text-right">Cena/ks</th>
+                                            <th class="text-right">Celkem</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        {foreach $trackingItems as $item}
+                                            <tr>
+                                                <td><strong>{$item->product->title}</strong></td>
+                                                <td class="text-center">{$item->count}</td>
+                                                <td class="text-right">{$item->price|number:0, ',', ' '} Kč</td>
+                                                <td class="text-right"><strong>{($item->price * $item->count)|number:0, ',', ' '} Kč</strong></td>
+                                            </tr>
+                                        {/foreach}
+                                        </tbody>
+                                        <tfoot class="bg-light">
+                                        <tr>
+                                            <td colspan="3" class="text-right"><strong>Celková cena:</strong></td>
+                                            <td class="text-right text-primary">
+                                                <strong style="font-size: 1.2em;">{$trackingOrder->totalPrice|number:0, ',', ' '} Kč</strong>
+                                            </td>
+                                        </tr>
+                                        </tfoot>
+                                    </table>
+                        </div>
+
+                        {* 4. TLAČÍTKO ZPĚT / RESET *}
+                            <div class="text-center mt-5">
+                                <a n:href="this, number => null" class="btn btn-outline-secondary">
+                                    <i class="fa fa-search"></i> Zkontrolovat jinou objednávku
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {* VARIANTA B: NEMÁME OBJEDNÁVKU (Formulář) *}
+        {else}
+            <div class="row justify-content-center pt-5">
+                <div class="col-md-6 col-lg-5">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body p-4 text-center">
+                            <div class="mb-4">
+                                <span class="display-4 text-primary"><i class="fa fa-shipping-fast"></i></span>
+                                <h1 class="h3 mt-3">Sledování objednávky</h1>
+                                <p class="text-muted">
+                                    {if $user->isLoggedIn()}
+                                        Zkontrolujte předvyplněné údaje a potvrďte.
+                                    {else}
+                                        Zadejte číslo objednávky a e-mail pro zobrazení stavu.
+                                    {/if}
+                                </p>
+                            </div>
+                            <div class="text-left">
+                                {control trackingForm}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {/ifset}
+    </div>
+{/block}
+

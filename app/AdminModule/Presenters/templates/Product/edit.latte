@@ -1,0 +1,12 @@
+{varType App\Model\Entities\Product $product}
+{block content}
+
+<h1 n:block="title">Úprava produktu {$product->title}</h1>
+
+{if $product->photoExtension}
+    <div class="mb-3">
+        <img src="{$basePath}/img/products/{$product->productId}.{$product->photoExtension}" alt="{$product->title}" style="max-width: 220px; height: auto;">
+    </div>
+{/if}
+
+{control productEditForm}

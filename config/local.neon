@@ -1,0 +1,30 @@
+parameters:
+    mailFrom:
+        email: 'xname@vse.cz'
+        name: 'xname eshop'
+
+    database:
+        driver: mysqli
+        host: 127.0.0.1
+        username: root
+        password: 
+        database: eshop_5
+        charset: utf8mb4
+
+    facebook:
+        appId: 'TODO'
+        secret: 'TODO'
+
+php:
+	date.timezone: Europe/Prague
+	error_reporting: E_ALL &~E_USER_WARNING
+
+services:
+    mail.mailer:
+        factory: Nette\Mail\SmtpMailer
+        arguments:
+            - host: 'smtp.vse.cz'
+              port: 587
+              username: 'xname@vse.cz'
+              password: 'HESLO'
+              secure: 'tls'
